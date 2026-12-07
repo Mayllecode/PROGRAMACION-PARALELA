@@ -1,0 +1,9 @@
+# cluster.txt - las PCs que usa la opcion [3] del panel MPI+CUDA (tecla C del VISUAL)
+# Una linea por PC:  host  <nombre o IP de Tailscale>  <procesos>
+# La PRIMERA es esta PC (ahi corre el rank 0).
+host DESKTOP-R3PLOD9 1
+host 100.106.207.1 1
+# Red por la que MPI debe hablar: la de Tailscale
+netmask 100.64.0.0/10
+# El programa MPI+CUDA: la MISMA ruta en todas las PCs (sin espacios)
+programa C:\sismo\sismo_mpi_cuda.exe

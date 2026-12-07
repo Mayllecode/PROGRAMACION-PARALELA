@@ -1,0 +1,13 @@
+build/
+*.o
+*.out
+*.exe
+*.dll
+*.lib
+*.exp
+*.pdb
+__pycache__/
+*.pyc
+node_modules/
+.vscode/
+.idea/
