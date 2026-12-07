@@ -6,6 +6,9 @@ build/
 *.lib
 *.exp
 *.pdb
+# excepto el VISUAL ya compilado, para usarlo sin compilar
+!bin/sismo_visual.exe
+!bin/sismo_cuda.dll
 __pycache__/
 *.pyc
 node_modules/

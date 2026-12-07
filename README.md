@@ -69,6 +69,7 @@ docs/exposiciones/  Presentaciones de S7 (PPTX, PDF, guion) y apoyo de S12-S13 (
 docs/Cronograma_Simulacion_Sismica_S5-S16.pptx   El cronograma del curso
 results/            CSV de mediciones, salida de la demo, reporte de entorno y figuras
 visual/             El programa VISUAL (Go + C): edificio animado, carrera de motores, panel MPI + CUDA
+bin/                El VISUAL ya compilado + su DLL de CUDA: abrir_visual.bat, sin compilar nada
 cluster/            Lo que va en C:\sismo de cada PC del clúster: firewall, prueba, lista de PCs,
                     medir_cluster.bat y los pasos para sumar un nodo (LEEME_NODO.md)
 ```

@@ -6,3 +6,5 @@ Makefile text eol=lf
 *.pptx binary
 *.pdf binary
 *.png binary
+*.exe binary
+*.dll binary
