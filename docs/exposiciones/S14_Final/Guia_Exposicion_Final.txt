@@ -1,0 +1,848 @@
+﻿============================================================================================
+EXPOSICIÓN FINAL · SIMULACIÓN PARALELA DE LA RESPUESTA SÍSMICA
+============================================================================================
+Curso:      Programación Concurrente y Paralela · Proyecto 2 · UNMSM-FISI · 2026-2
+Equipo:     Ramos Ulloa, Guillermo Matias       Villanueva Aguirre, Cesar Alexander
+            Tataje Guzman, Kenner Alison        Guevara, Cristhian
+            Arbieto Correa, Miguel Angel        Huancas Sánchez, Edgar Fernando
+            Mendoza Chamorro, Kevin             Maylle Poma, Fran Diego
+Archivos:   Exposicion_Final.pptx (18 láminas, con notas del orador)
+            Exposicion_Final.pdf  (respaldo por si la PC del aula no abre el PPTX)
+
+Duración estimada: 23:25 min con ritmo pausado, más las preguntas. Si te dan menos tiempo,
+mira la sección 3.
+
+============================================================================================
+1. CÓMO USAR ESTA GUÍA
+============================================================================================
+• No es un guion para memorizar. Para cada lámina tienes QUÉ HAY en ella (cada recuadro,
+gráfico o número, en el orden en que conviene señalarlo) y CÓMO EXPLICARLO. Tú lo dices con
+tus palabras.
+• La "frase de ejemplo" es un apoyo por si te quedas en blanco. "Paso a la siguiente" enlaza
+tu lámina con la del compañero que sigue. "Si te preguntan" trae las preguntas más probables
+del docente con su respuesta.
+• Señala cada elemento mientras lo explicas. En los gráficos, di primero qué es cada eje y
+después el resultado.
+• En PowerPoint usa la Vista del moderador (Alt+F5): verás esta guía resumida en las notas,
+debajo de cada lámina, con el nombre de quién expone.
+• El texto para leer en voz alta, palabra por palabra, está en
+Guion_literal_exposicion_final.pdf (misma carpeta). Esta guía explica cada lámina; el guion
+dice qué decir.
+• Todas las cifras del clúster salen de las evidencias de la medición del 09-12-2026
+(results/cluster_4pcs/metricas.json). Si el equipo vuelve a medir, se regenera la exposición
+con los comandos de _generador_expo/LEEME.md y las cifras se actualizan solas.
+
+============================================================================================
+2. QUIÉN EXPONE QUÉ (sugerencia: cambiar en contenido_final.js si se reparten distinto)
+============================================================================================
+• Guillermo Ramos: láminas 1, 2, 3 · 3:25 min · portada / ¿por qué simular un sismo en
+paralelo? / del sismo a las matrices
+• Cesar Villanueva: láminas 4, 5 · 2:15 min · el camino del proyecto / primero correcto,
+después rápido
+• Kenner Tataje: láminas 6, 7 · 2:45 min · openmp y go / mpi: cannon, summa y por pisos
+• Cristhian Guevara: láminas 8, 9 · 2:45 min · cuda: la gpu / mpi + cuda en 4 pcs
+• Miguel Arbieto: láminas 10, 11 · 2:45 min · cómo medimos / verificación
+• Edgar Huancas: láminas 12, 13 · 2:30 min · el simulador visual / escalabilidad fuerte
+• Kevin Mendoza: láminas 14, 15 · 2:30 min · escalabilidad débil / clúster heterogéneo
+• Fran Maylle (coordinador del clúster): láminas 16, 17, 18 · 4:30 min · modelo y reparto
+ponderado / lo que el speedup no muestra / conclusiones
+Fran cierra y además responde las preguntas difíciles sobre el clúster (Karp-Flatt,
+arranque, laptop, reparto ponderado), porque armó y midió el clúster.
+
+============================================================================================
+3. SI TE DAN MENOS TIEMPO (12 a 15 minutos)
+============================================================================================
+• Lámina 4 (camino): solo "cinco fases, todas hechas; hoy es la evaluación". (−30 s)
+• Lámina 5 (base): solo las tres cifras y la frase de Amdahl "1,9× como máximo". (−30 s)
+• Lámina 7 (MPI): salta Cannon y SUMMA; explica solo el panel derecho, "≈ 10 minutos
+esperando la red". (−45 s)
+• Lámina 10 (protocolo): una frase: "un solo script, 52 corridas, 5 repeticiones, todo
+guardado". (−45 s)
+• Lámina 12 (VISUAL): muéstrala 20 segundos y pasa. (−40 s)
+• Lámina 14 (débil): una frase: "con 3 PCs, el triple de trabajo en el mismo tiempo: 98 %".
+(−30 s)
+• Lámina 16 (modelo): solo la fórmula y "≈ 3,37× proyectado". (−45 s)
+Ahorras unos 4 a 5 minutos. NUNCA te saltes las láminas 11, 13, 15 y 17: son las métricas
+nuevas y lo que más se evalúa.
+
+============================================================================================
+4. GUÍA LÁMINA POR LÁMINA
+============================================================================================
+
+--- LÁMINA 1 de 18 · PORTADA ---
+Expone: Guillermo Ramos  ·  Tiempo: 0:40 min  ·  acumulado: 0:40
+
+OBJETIVO: Presentar el proyecto en una frase: simulamos sismos en paralelo, hasta un clúster
+real de 4 PCs con GPU.
+
+RECORRIDO (en este orden):
+1) Título "Simulación paralela de la RESPUESTA SÍSMICA"
+     → Dilo completo una sola vez. Es el nombre del proyecto.
+2) Frase "Del secuencial a un clúster de 4 PCs con GPU"
+     → Es el recorrido de toda la exposición: empezamos con un solo núcleo de CPU y
+     terminamos con cuatro computadoras con tarjeta gráfica, en casas distintas.
+3) Círculo "K·U" y "25 mil millones de actualizaciones"
+     → Úsalo como intriga: en la lámina 3 explicamos qué es K·U, y esa cifra es el trabajo
+     de una sola simulación.
+4) Datos del curso y del equipo
+     → No los leas. Saluda al docente y presenta al equipo: somos 8 y cada uno expone una
+     parte.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Buenos días, profesor. Nuestro proyecto simula cómo responde un edificio ante un sismo.
+   Hoy les mostramos el camino completo, del programa secuencial a un clúster de cuatro
+   computadoras con GPU, y sobre todo las métricas que medimos."
+
+PASO A LA SIGUIENTE:
+   Empecemos por el problema: ¿por qué hace falta paralelizar?
+
+--- LÁMINA 2 de 18 · ¿POR QUÉ SIMULAR UN SISMO EN PARALELO? ---
+Expone: Guillermo Ramos  ·  Tiempo: 1:15 min  ·  acumulado: 1:55
+
+OBJETIVO: Que se entienda el problema real y el tamaño del cálculo.
+
+RECORRIDO (en este orden):
+1) Recuadro gris con el problema
+     → Para saber cómo se mueve un edificio no basta un cálculo: hay que simular cada
+     instante del sismo, de principio a fin. Con edificios grandes y varios sismos, las
+     cuentas se disparan.
+2) Franja verde "Objetivo"
+     → Es el criterio de éxito y se repite en toda la exposición: el MISMO resultado que la
+     versión secuencial, en menos tiempo. Si cambia un solo número, la versión paralela está
+     mal, por rápida que sea.
+3) Recuadro "25 mil millones"
+     → Haz la cuenta en voz alta: 160 200 nodos × 32 sismos × 4 929 pasos son unos 25 mil
+     millones de actualizaciones. Cada actualización es mover un nodo, en un sismo, durante
+     un paso de tiempo.
+4) Tres íconos: Perú sísmico, el modelo, el resultado
+     → Una frase por cada uno. Perú está en el Cinturón de Fuego del Pacífico. El edificio
+     se representa con matrices. El resultado es cuánto se mueve y se deforma cada piso ante
+     cada sismo.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Treinta segundos de sismo, en un edificio de 200 pisos y con 32 sismos distintos, son 25
+   mil millones de cuentas. En un solo núcleo de CPU eso tarda unos 3,1 minutos según
+   nuestra estimación; queremos segundos."
+
+PASO A LA SIGUIENTE:
+   ¿Cómo se convierte un edificio en matrices?
+
+SI TE PREGUNTAN:
+   P: ¿Esto sirve para diseñar edificios reales?
+   R: No. Es un modelo académico 2D, lineal y elástico, hecho para estudiar el cómputo
+   paralelo. No reemplaza a la Norma E.030 ni a un ingeniero estructural.
+
+--- LÁMINA 3 de 18 · DEL SISMO A LAS MATRICES ---
+Expone: Guillermo Ramos  ·  Tiempo: 1:30 min  ·  acumulado: 3:25
+
+OBJETIVO: Que entiendan qué son K y U, y por qué K·U es lo que se paraleliza.
+
+RECORRIDO (en este orden):
+1) Círculo 1 "Estructura"
+     → El edificio es un pórtico de pisos y vanos. En cada cruce hay un nodo con masa; las
+     columnas y las losas son resortes. El más grande que simulamos tiene 200 pisos × 800
+     vanos: 160 200 nodos.
+2) Círculo 2 "Matriz K"
+     → Es la rigidez: cuánto empuja cada nodo a sus vecinos. Es enorme, pero casi toda
+     ceros: como máximo 5 números distintos de cero por fila. Por eso se guarda en formato
+     CSR, solo con los que no son cero.
+3) Círculo 3 "Matriz U"
+     → Tiene la posición de cada nodo, con una columna por sismo. Así simulamos los 32
+     sismos a la vez, y no uno tras otro.
+4) Círculo 4 "K · U" (resaltado)
+     → Es el producto que se repite en cada uno de los 4 929 pasos. Dilo claro: esto es lo
+     que paralelizamos.
+5) Círculo 5 "Respuesta"
+     → Lo que se obtiene: el desplazamiento máximo y la deriva de cada piso para cada sismo.
+6) Recuadro de ecuaciones
+     → No las leas símbolo por símbolo. La izquierda es la segunda ley de Newton para el
+     edificio. La derecha calcula la posición siguiente con las dos anteriores. Remata con
+     la última línea: M es diagonal, así que lo único caro es K·U.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "K dice cómo se empujan los nodos entre sí; U dice dónde está cada nodo en cada sismo.
+   Multiplicarlas da las fuerzas, y con eso movemos el edificio al siguiente instante."
+
+PASO A LA SIGUIENTE:
+   Este proyecto tuvo varias fases; veamos el camino.
+
+SI TE PREGUNTAN:
+   P: ¿Por qué diferencias centrales?
+   R: Porque es un método explícito: cada paso solo necesita K·U y una cuenta por nodo, sin
+   resolver sistemas de ecuaciones. Es estable mientras el paso de tiempo sea
+   suficientemente chico; con el edificio grande usamos Δt ≈ 0,006 s (4 929 pasos para 30
+   s).
+   P: ¿Qué es la deriva?
+   R: Cuánto se desplaza un piso respecto al de abajo. Es lo que se usa para saber si un
+   piso sufre demasiado.
+
+--- LÁMINA 4 de 18 · EL CAMINO DEL PROYECTO ---
+Expone: Cesar Villanueva  ·  Tiempo: 1:00 min  ·  acumulado: 4:25
+
+OBJETIVO: Ubicar al público: qué se hizo en cada fase y qué es lo nuevo de hoy.
+
+RECORRIDO (en este orden):
+1) Línea de semanas con 5 fases, todas con ✔
+     → Recórrelas rápido: secuencial validado, OpenMP y Go, MPI, CUDA con MPI, y evaluación.
+2) Marca "HOY" sobre S14–S16
+     → Lo nuevo es la evaluación: el clúster de 4 PCs medido con protocolo y con evidencias.
+3) Recuadro inferior
+     → Lo que ya expusimos y lo que se ve hoy por primera vez.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Ya les mostramos el modelo, OpenMP y Go, y el híbrido en dos PCs. Hoy cerramos con el
+   clúster de cuatro computadoras y sus métricas."
+
+PASO A LA SIGUIENTE:
+   Repasemos cada fase, empezando por la base: que el secuencial sea correcto.
+
+--- LÁMINA 5 de 18 · PRIMERO CORRECTO, DESPUÉS RÁPIDO ---
+Expone: Cesar Villanueva  ·  Tiempo: 1:15 min  ·  acumulado: 5:40
+
+OBJETIVO: Dar credibilidad: todo se compara contra un secuencial validado, y la ley de
+Amdahl guió las decisiones.
+
+RECORRIDO (en este orden):
+1) Tarjeta "70 pruebas"
+     → Pruebas automáticas: 47 del producto de matrices y 23 del simulador. Todas pasan.
+2) Tarjeta "10⁻⁵"
+     → Con un oscilador de una masa y un resorte, que tiene solución exacta, el periodo
+     simulado coincide con T = 2π·√(m/k) con un error de 10⁻⁵.
+3) Tarjeta "÷ 4"
+     → Convergencia de 2.º orden: si el paso de tiempo se reduce a la mitad, el error baja 4
+     veces, como predice la teoría.
+4) Panel de Amdahl
+     → K·U era solo el 47 % del tiempo. Si solo se paraleliza K·U, el límite es 1 / 0,53 ≈
+     1,9×, aunque haya infinitos hilos. Por eso decidimos paralelizar todo el paso.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Antes de acelerar nos aseguramos de que el simulador da la respuesta exacta. Y medimos:
+   K·U era solo el 47 % del tiempo, así que paralelizar solo eso nos dejaba en 1,9× como
+   máximo."
+
+PASO A LA SIGUIENTE:
+   Con eso pasamos a varios núcleos en una PC: OpenMP y Go.
+
+SI TE PREGUNTAN:
+   P: ¿Qué es T(1)?
+   R: El tiempo de la MEJOR versión secuencial. Si se compara contra una versión lenta, el
+   speedup sale inflado. Solo con ordenar los bucles (ikj) el producto ya era 3× más rápido,
+   sin hilos; por eso T(1) usa la versión ordenada.
+
+--- LÁMINA 6 de 18 · OPENMP Y GO ---
+Expone: Kenner Tataje  ·  Tiempo: 1:15 min  ·  acumulado: 6:55
+
+OBJETIVO: Mostrar el primer speedup y la lección de Amdahl con números medidos.
+
+RECORRIDO (en este orden):
+1) Barras de speedup con 8 hilos
+     → Producto denso: 4,71× con OpenMP y 5,67× con Go. K·U: 2,38×, porque lo limita la
+     memoria. Simulador completo: 2,54×.
+2) Barra "Simulador: solo K·U" con la línea de Amdahl
+     → Si solo se paraleliza K·U, el simulador gana 1,31×, pegado al límite de Amdahl con 8
+     hilos (1,69×). Es la lección de la lámina anterior, medida.
+3) Tres tarjetas
+     → Cada hilo escribe solo sus filas: no hay condiciones de carrera ni candados. El
+     resultado es idéntico bit a bit con 1 a 8 hilos (51 pruebas). Y se paraleliza todo el
+     paso, no solo K·U.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Cuando paralelizamos solo K·U, el simulador ganó 1,3×, pegado al límite de Amdahl. Al
+   paralelizar todo el paso llegamos a 2,5×."
+
+PASO A LA SIGUIENTE:
+   Pero una sola computadora tiene un límite. El siguiente paso fue repartir entre procesos
+   con MPI.
+
+SI TE PREGUNTAN:
+   P: ¿Por qué K·U escala poco?
+   R: Porque lo limita la memoria, no la CPU: por cada número que se lee se hace una sola
+   multiplicación y suma. Con más hilos, todos esperan a la RAM.
+   P: ¿Por qué Go sale con más speedup que OpenMP?
+   R: Su versión de 1 hilo es más lenta que la de C, así que su speedup parte de más abajo.
+   En tiempo, Go con 8 goroutines empata con C.
+
+--- LÁMINA 7 de 18 · MPI: CANNON, SUMMA Y POR PISOS ---
+Expone: Kenner Tataje  ·  Tiempo: 1:30 min  ·  acumulado: 8:25
+
+OBJETIVO: Mostrar MPI verificado y explicar por qué entre PCs no se reparte por pisos.
+
+RECORRIDO (en este orden):
+1) Cannon
+     → Los procesos forman una malla q × q. Al inicio se "tuercen" los bloques de A y B, y
+     en cada paso rotan con MPI_Sendrecv_replace. Da un resultado dentro de ε del
+     secuencial, porque suma en otro orden.
+2) SUMMA
+     → En cada paso se difunde una columna de bloques de A por las filas y una fila de B por
+     las columnas, con MPI_Bcast. Da idéntico bit a bit porque suma en el mismo orden que el
+     secuencial.
+3) Sello "49 pruebas"
+     → Pasan con 1, 4, 9 y 16 procesos. Con 16 procesos, Cannon manda 120 mensajes y SUMMA
+     96.
+4) Panel derecho: el edificio repartido por pisos
+     → Cada proceso tiene un bloque de pisos y en cada paso intercambia el piso frontera con
+     su vecino (el "halo"). Dentro de una PC funciona bien.
+5) Cálculo "≈ 10 min"
+     → Entre casas, por internet, cada mensaje tarda unos 130 ms. Con 4 929 pasos son unos
+     10 minutos solo esperando la red.
+6) Franja final
+     → Por eso, entre PCs repartimos por sismos: cada PC calcula sismos completos y se
+     comunica una sola vez, al final.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Repartir por pisos funciona dentro de una PC, pero entre casas cada paso esperaría 130
+   milisegundos: 10 minutos de pura espera. Por eso entre PCs repartimos por sismos."
+
+PASO A LA SIGUIENTE:
+   Y dentro de cada PC, el trabajo pesado lo hace la GPU.
+
+SI TE PREGUNTAN:
+   P: ¿Por qué Cannon no da idéntico?
+   R: Porque empieza a sumar en k = i + j y no en k = 0. En punto flotante, cambiar el orden
+   de las sumas cambia los últimos decimales; la diferencia queda dentro de ε.
+   P: ¿Qué es un halo?
+   R: La copia del piso vecino que pertenece a otro proceso. En cada paso se actualiza con
+   un mensaje.
+
+--- LÁMINA 8 de 18 · CUDA: LA GPU ---
+Expone: Cristhian Guevara  ·  Tiempo: 1:15 min  ·  acumulado: 9:40
+
+OBJETIVO: Explicar cómo se usa la GPU y cuánto acelera.
+
+RECORRIDO (en este orden):
+1) Caja CPU y flecha "sube una vez"
+     → La CPU arma K y da las órdenes. Los datos se suben a la GPU una sola vez y se quedan
+     ahí durante los 4 929 pasos.
+2) Caja GPU con la cuadrícula de hilos
+     → Un hilo por cada nodo y cada sismo: 160 200 × 32 = 5,1 millones de hilos por paso.
+3) Ciclo de 3 kernels
+     → En cada paso corren tres funciones de la GPU: mover (la posición nueva de cada nodo),
+     picos (guarda la deriva máxima) y K·U (el producto para el paso siguiente).
+4) Tarjeta "≈ 14×"
+     → Una GPU tarda 13,1 s; un núcleo de CPU tardaría unos 3,1 min (estimado). Es ≈ 14× más
+     rápido.
+5) Tarjeta "18 pruebas"
+     → El resultado es idéntico al secuencial. Se compila con -fmad=false para que la GPU
+     redondee igual que la CPU.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "La GPU tiene miles de núcleos pequeños: le damos un hilo a cada nodo de cada sismo, más
+   de 5 millones a la vez. Así una tarjeta hace en 13 segundos lo que un núcleo haría en
+   unos 3 minutos."
+
+PASO A LA SIGUIENTE:
+   ¿Y si ponemos varias GPUs, en varias PCs?
+
+SI TE PREGUNTAN:
+   P: ¿Qué es -fmad=false?
+   R: Le dice al compilador de CUDA que no use FMA (multiplicar y sumar en una sola
+   instrucción, con un solo redondeo). Así la GPU redondea igual que la CPU y el resultado
+   es idéntico bit a bit.
+   P: ¿Cómo estimaron los 3 minutos?
+   R: El programa corre 40 pasos con 8 sismos en un núcleo de CPU y lo extrapola a 4 929
+   pasos y 32 sismos. Es una estimación: correrlo completo tomaría varios minutos por
+   corrida.
+   P: ¿La GPU siempre gana?
+   R: No. En un edificio chico pierde: lanzar los kernels cuesta más que la cuenta.
+
+--- LÁMINA 9 de 18 · MPI + CUDA EN 4 PCs ---
+Expone: Cristhian Guevara  ·  Tiempo: 1:30 min  ·  acumulado: 11:10
+
+OBJETIVO: Explicar el diseño del híbrido: reparto por sismos y casi nada de comunicación.
+
+RECORRIDO (en este orden):
+1) Cuatro tarjetas de PC
+     → Cada PC tiene su GPU y calcula 8 de los 32 sismos. La laptop va en ámbar porque es la
+     más lenta: lo vemos en la lámina 15.
+2) Línea de Tailscale
+     → Tailscale es una VPN que une PCs de casas distintas sin abrir puertos. No hay
+     conexión directa: el tráfico pasa por un servidor relay en Miami, con 130 a 160 ms de
+     latencia.
+3) Pasos 1, 2 y 3
+     → Cada PC arma K completa (tarda milisegundos), hace los 4 929 pasos sin hablar con
+     nadie y al final manda su resumen con un solo MPI_Gather: 2,5 KB en total.
+4) Franja inferior "0,97×"
+     → Dos procesos en la misma GPU no aceleran: se reparten la misma tarjeta. Lo que
+     acelera es otra GPU, es decir, otra PC.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Cada computadora calcula sus 8 sismos en su tarjeta sin hablar con las demás, y al final
+   le manda a la maestra un resumen de 2,5 KB. Por eso no importa que la red sea lenta."
+
+PASO A LA SIGUIENTE:
+   ¿Cómo medimos para que los números sean confiables?
+
+SI TE PREGUNTAN:
+   P: ¿Por qué Tailscale y no una red local?
+   R: Las PCs están en casas distintas. Tailscale crea una red privada sobre internet sin
+   configurar el router. Como no hubo conexión directa, el tráfico pasó por el relay de
+   Miami.
+   P: ¿Qué es MPI_Gather?
+   R: Una operación colectiva: todos los procesos mandan un bloque al proceso raíz, que los
+   junta en orden.
+   P: ¿No es un desperdicio que cada PC arme K completa?
+   R: Armar K tarda milisegundos; mandarla por la red costaría mucho más.
+
+--- LÁMINA 10 de 18 · CÓMO MEDIMOS ---
+Expone: Miguel Arbieto  ·  Tiempo: 1:15 min  ·  acumulado: 12:25
+
+OBJETIVO: Mostrar el protocolo: por qué confiar en los números.
+
+RECORRIDO (en este orden):
+1) Seis pasos numerados
+     → Un solo script (medir_cluster.bat) hizo todo de una vez: prueba de cada PC contra el
+     secuencial, ficha de cada GPU, monitor de GPU, escalabilidad fuerte, escalabilidad
+     débil y calibración.
+2) Cifras de arriba
+     → 52 corridas en 14 minutos y 3 174 muestras del monitor de GPU, todo guardado en
+     archivos.
+3) Recuadro de fórmulas
+     → Speedup, eficiencia, Karp-Flatt y eficiencia débil. Se explican con los gráficos de
+     las láminas 13 y 14.
+4) Archivos de evidencia
+     → Cada corrida queda registrada con su hora, su tiempo y su huella. Un script de Python
+     calcula todas las cifras de la exposición a partir de esos archivos.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Todo lo corrió un solo script, con cinco repeticiones por configuración y guardando cada
+   salida. Las cifras que van a ver las calcula un programa a partir de esos archivos, no
+   las escribimos a mano."
+
+PASO A LA SIGUIENTE:
+   Antes de hablar de velocidad, comprobamos que el resultado es correcto.
+
+SI TE PREGUNTAN:
+   P: ¿Por qué la mediana y no el promedio?
+   R: Porque una corrida rara (la red, otro programa abierto) mueve el promedio pero casi no
+   mueve la mediana.
+   P: ¿Qué mide T exactamente?
+   R: Desde que todos los procesos están listos (MPI_Barrier) hasta que la maestra tiene el
+   Gather. No incluye el arranque con mpiexec; ese tiempo se muestra aparte en la lámina 17.
+   P: ¿Qué es Karp-Flatt?
+   R: La fracción serial que se deduce del speedup medido: e = (1/S − 1/p) / (1 − 1/p). Si
+   sube al agregar procesadores, algo deja de escalar: la comunicación o el desbalance.
+
+--- LÁMINA 11 de 18 · VERIFICACIÓN ---
+Expone: Miguel Arbieto  ·  Tiempo: 1:30 min  ·  acumulado: 13:55
+
+OBJETIVO: Demostrar que el resultado es el mismo en todas las corridas y que cada GPU
+trabajó cuando le tocaba.
+
+RECORRIDO (en este orden):
+1) Tabla de huellas
+     → La huella es un hash de 64 bits de los resultados. Hay una sola huella por cantidad
+     de sismos: las 37 corridas de 32 sismos, con 1, 2, 3 o 4 PCs y con cada PC sola, dan la
+     misma. También coincide entre GPUs de distinta arquitectura (1660: Turing; 3050:
+     Ampere).
+2) Gráfico del monitor
+     → Una franja por PC. Lo celeste marca las corridas en las que esa PC participaba; lo
+     oscuro es el uso real de su GPU, medido con nvidia-smi cada segundo.
+3) Cómo leerlo
+     → Christian se enciende recién desde 2 PCs, Memo desde 3 y la laptop solo con 4. En la
+     calibración trabajan de una en una, por turnos. Las barras se ven separadas porque
+     entre corrida y corrida se lanzan los procesos de nuevo.
+4) Frase inferior
+     → 112 de 112 participaciones llegaron al 100 % de GPU. Fuera de su turno, Memo marcó 1
+     % y la laptop 0 %. Christian llegó a 17 %: es uso propio de esa PC (no era dedicada),
+     no el simulador, que siempre la pone al 100 %.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Este gráfico es la prueba de que no hay truco: cada tarjeta se enciende exactamente
+   cuando le toca y se apaga cuando no."
+
+PASO A LA SIGUIENTE:
+   Y así se ve en nuestro programa visual.
+
+SI TE PREGUNTAN:
+   P: ¿Qué es la huella?
+   R: Un hash de 64 bits de los resultados de todos los sismos. Si cambia un solo bit, la
+   huella cambia.
+   P: ¿Por qué la PC maestra muestra uso fuera de su turno?
+   R: Porque además dibuja la pantalla y coordina: llegó a 38 % mientras las otras se
+   calibraban. No afecta la medición: cada calibración se hizo con esa PC sola.
+
+--- LÁMINA 12 de 18 · EL SIMULADOR VISUAL ---
+Expone: Edgar Huancas  ·  Tiempo: 1:00 min  ·  acumulado: 14:55
+
+OBJETIVO: Mostrar la evidencia en nuestro propio programa.
+
+RECORRIDO (en este orden):
+1) Círculo 1: las cuatro PCs
+     → Cada cuadro es una PC con su GPU, sus 8 sismos y su tiempo. La laptop sale en ámbar
+     con "más lenta: la esperan".
+2) Círculo 2: la tabla
+     → Tiempo y speedup de cada configuración. Debajo, el clúster con el mismo trabajo: 2
+     PCs 2,02×, 3 PCs 2,81× y 4 PCs 2,86×.
+3) Círculo 3: la verificación
+     → "✓ idéntico" y "misma huella en todas": el resultado no cambia con la cantidad de
+     PCs.
+4) Aviso bajo la captura
+     → Es una sola corrida de demostración. Las cifras oficiales son las medianas de las
+     láminas siguientes.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Este es nuestro simulador visual corriendo en el clúster: cada cuadro es una
+   computadora, y abajo se ven el speedup y la confirmación de que el resultado es
+   idéntico."
+
+PASO A LA SIGUIENTE:
+   Ahora sí, las métricas medidas con protocolo.
+
+SI TE PREGUNTAN:
+   P: ¿Por qué el VISUAL da 2,86× y la medición 2,74×?
+   R: El VISUAL hace una sola corrida, y en ella la GPU sola tardó 13,61 s. La medición usa
+   la mediana de 5 corridas (13,09 s). Por eso las cifras oficiales son las de las láminas
+   13 a 16.
+
+--- LÁMINA 13 de 18 · ESCALABILIDAD FUERTE ---
+Expone: Edgar Huancas  ·  Tiempo: 1:30 min  ·  acumulado: 16:25
+
+OBJETIVO: Presentar el resultado principal: cuánto se acelera el mismo problema.
+
+RECORRIDO (en este orden):
+1) Línea gris punteada
+     → Es el ideal: con p PCs, p veces más rápido.
+2) Línea azul
+     → Lo medido (mediana de 5; las rayitas son el mínimo y el máximo). 1,94× con 2 PCs y
+     2,74× con 3, muy pegado al ideal.
+3) Marca del techo en 3 PCs
+     → 32 sismos no se dividen exacto entre 3: quedan 11, 11 y 10. Las de 11 marcan el
+     tiempo, así que el máximo posible es 32/11 = 2,91×. Logramos el 94 % de ese techo.
+4) Tarjetas de la derecha
+     → Eficiencia 97 %, 91 % y 69 %. Karp-Flatt 0,030, 0,048 y 0,153: con 4 PCs salta, y eso
+     se explica en la lámina 15.
+5) Círculo hueco
+     → Es una proyección, no una medida: con un reparto según la velocidad de cada GPU
+     llegaríamos a ≈ 3,37×.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Con dos computadoras vamos casi el doble de rápido y con tres, 2,74 veces. La cuarta no
+   suma, y eso tiene una explicación que veremos en dos láminas."
+
+PASO A LA SIGUIENTE:
+   La otra forma de medir es hacer crecer el problema junto con las PCs.
+
+SI TE PREGUNTAN:
+   P: ¿Por qué no da 3× con 3 PCs?
+   R: Porque 32 sismos no se reparten exacto en 3: dos PCs reciben 11 y una 10. El tiempo lo
+   marca la de 11, así que el máximo posible es 2,91×. Medimos 2,74×, el 94 % de ese techo.
+   P: ¿Qué significa eficiencia 91 %?
+   R: Que cada PC aporta el 91 % de lo que aportaría con un reparto perfecto y sin ningún
+   costo extra.
+
+--- LÁMINA 14 de 18 · ESCALABILIDAD DÉBIL ---
+Expone: Kevin Mendoza  ·  Tiempo: 1:00 min  ·  acumulado: 17:25
+
+OBJETIVO: Mostrar la escalabilidad débil: más trabajo en el mismo tiempo.
+
+RECORRIDO (en este orden):
+1) Idea
+     → Cada GPU recibe siempre 16 sismos: con más PCs, el problema crece. Lo ideal es que el
+     tiempo no cambie.
+2) Puntos de 1 a 3 PCs
+     → 6,62 s, 6,71 s y 6,76 s: prácticamente plano (99 % y 98 %). Tres PCs resuelven 48
+     sismos en el mismo tiempo en que una resuelve 16.
+3) Punto de 4 PCs
+     → Sube a 9,23 s (72 %): es justo lo que tarda la laptop sola con 16 sismos, según su
+     calibración.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Con tres computadoras resolvemos 48 sismos en el mismo tiempo en que una resuelve 16."
+
+PASO A LA SIGUIENTE:
+   ¿Por qué la laptop frena tanto a la cuarta PC?
+
+SI TE PREGUNTAN:
+   P: ¿Cuál importa más, la fuerte o la débil?
+   R: Las dos. La fuerte dice cuánto se acelera un problema fijo (ley de Amdahl). La débil
+   dice cuánto más grande puede ser el problema en el mismo tiempo (ley de Gustafson).
+
+--- LÁMINA 15 de 18 · CLÚSTER HETEROGÉNEO ---
+Expone: Kevin Mendoza  ·  Tiempo: 1:30 min  ·  acumulado: 18:55
+
+OBJETIVO: Explicar con evidencia por qué la cuarta PC no suma.
+
+RECORRIDO (en este orden):
+1) Barras de calibración
+     → Cada PC sola con 32 sismos. Las tres 1660 SUPER tardan entre 12,92 y 13,59 s; la
+     laptop, 18,54 s: rinde el 73 % de una 1660.
+2) Barras de la derecha
+     → Con 8 sismos cada una, las tres 1660 terminan su trabajo y esperan entre 1,28 y 1,45
+     s a la laptop.
+3) Frase inferior
+     → La más lenta manda: tres GPUs pasan entre el 27 % y el 30 % de la corrida esperando.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Le dimos 8 sismos a cada una, pero la laptop es más lenta: las tres de escritorio
+   terminan y se quedan esperando más de un segundo."
+
+PASO A LA SIGUIENTE:
+   ¿Se puede arreglar? Con un modelo simple, sí.
+
+SI TE PREGUNTAN:
+   P: ¿Por qué la laptop es más lenta si la RTX 3050 es más nueva?
+   R: Es la versión para laptop: trabaja con mucha menos potencia (llegó a 44 W, contra unos
+   100–115 W de las 1660) y su memoria es más lenta, que es justo lo que limita a K·U.
+
+--- LÁMINA 16 de 18 · MODELO Y REPARTO PONDERADO ---
+Expone: Fran Maylle  ·  Tiempo: 1:30 min  ·  acumulado: 20:25
+
+OBJETIVO: Mostrar que un modelo simple explica todo lo medido y permite proyectar la mejora.
+
+RECORRIDO (en este orden):
+1) Fórmula
+     → Cada PC tarda una parte fija a = 0,137 s más b segundos por sismo (b sale de su
+     calibración). La más lenta marca el tiempo.
+2) Barras de error
+     → El modelo predice las 8 configuraciones medidas con un error de 2,7 % o menos.
+3) Panel derecho
+     → Repartiendo según la velocidad (9/8/9/6 sismos, 6 para la laptop), las cuatro
+     terminan casi juntas: T ≈ 3,88 s, es decir ≈ 3,37×.
+4) Aviso
+     → Es una proyección: medirla requiere un ejecutable nuevo en las 4 PCs.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Con solo cuatro números de calibración predecimos todas las mediciones con menos de 3 %
+   de error, y el modelo dice que dándole 6 sismos a la laptop llegaríamos a 3,37×."
+
+PASO A LA SIGUIENTE:
+   Ahora, lo que el speedup no muestra.
+
+SI TE PREGUNTAN:
+   P: ¿Cómo se calcula a?
+   R: Con 1 PC: T(16 sismos) = a + 16b y T(32 sismos) = a + 32b. Restando: a = 2·T(16) −
+   T(32) = 0,137 s, la parte que no depende de la cantidad de sismos.
+   P: ¿Cómo sale el reparto 9/8/9/6?
+   R: Se asigna cada sismo, uno por uno, a la PC que lo terminaría antes según el modelo.
+
+--- LÁMINA 17 de 18 · LO QUE EL SPEEDUP NO MUESTRA ---
+Expone: Fran Maylle  ·  Tiempo: 1:30 min  ·  acumulado: 21:55
+
+OBJETIVO: Ser honestos con las limitaciones antes de que las pregunten.
+
+RECORRIDO (en este orden):
+1) Barras apiladas
+     → Cálculo más arranque. Contando el arranque: 1 PC 13,3 s, 2 PCs 12,4 s, 3 PCs 12,2 s y
+     4 PCs 22,5 s.
+2) Por qué
+     → El arranque es lo que tarda mpiexec en lanzar los procesos pasando por el relay de
+     Miami: con 4 PCs, 17,7 s. T mide el cálculo paralelo y no lo incluye.
+3) Cuándo conviene el clúster
+     → Cuando el cálculo dura mucho más que el arranque. Con un sismo 10 veces más largo, 3
+     PCs ganarían ≈ 2,4× contando todo (estimado).
+4) Otras limitaciones
+     → Las PCs no eran dedicadas (programas abiertos). La PC maestra se calentó: al final
+     tardó 2,7 % más. Fueron 5 repeticiones por configuración, con una dispersión de 3 % o
+     menos. Y el reparto ponderado falta medirlo.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "El speedup mide el cálculo. Si contamos lo que tarda en arrancar por internet, con este
+   tamaño de problema el clúster apenas gana: conviene cuando el cálculo dura bastante más
+   que ese arranque."
+
+PASO A LA SIGUIENTE:
+   Para cerrar, las conclusiones.
+
+SI TE PREGUNTAN:
+   P: Entonces, ¿el clúster no sirve?
+   R: Sirve cuando el cálculo es largo comparado con el arranque, o con una red local sin
+   relay. Con un sismo 10 veces más largo, 3 PCs ganan ≈ 2,4× aun contando el arranque.
+   P: ¿Por qué el arranque no está dentro de T?
+   R: Porque T mide el algoritmo paralelo, que es lo que se evalúa; el arranque depende de
+   la red y de mpiexec. Igual lo medimos aparte con las horas que anotó el script, y lo
+   mostramos.
+
+--- LÁMINA 18 de 18 · CONCLUSIONES ---
+Expone: Fran Maylle  ·  Tiempo: 1:30 min  ·  acumulado: 23:25
+
+OBJETIVO: Cerrar con las ideas fuertes y abrir las preguntas.
+
+RECORRIDO (en este orden):
+1) Escalera de la izquierda
+     → Secuencial en un núcleo: ≈ 3,1 min (estimado). Una GPU: 13,1 s, ≈ 14×. El clúster:
+     4,8 s, ≈ 39×.
+2) Cuatro conclusiones
+     → Léelas con calma: el mismo resultado en todos los niveles, escala casi ideal con GPUs
+     iguales, repartir por sismos fue la clave, y con GPUs distintas hay que repartir según
+     su velocidad.
+3) Franja final
+     → Agradece y abre las preguntas.
+
+FRASE DE EJEMPLO (si te quedas en blanco):
+   "Llevamos el mismo simulador de unos tres minutos en un núcleo a menos de cinco segundos
+   en cuatro computadoras, sin cambiar ni un bit del resultado."
+
+PASO A LA SIGUIENTE:
+   Muchas gracias. ¿Preguntas?
+
+SI TE PREGUNTAN:
+   P: ¿Qué harían después?
+   R: Medir el reparto ponderado, conectar las PCs sin relay y probar sismos más largos,
+   donde el clúster aprovecha más.
+
+============================================================================================
+5. PREGUNTAS DIFÍCILES (las responde Fran o quien sepa)
+============================================================================================
+
+P: ¿Por qué el speedup con 4 PCs es igual que con 3?
+   R: Porque la cuarta PC es una laptop que rinde el 73 % de una 1660 SUPER. Con 8 sismos
+   cada una, las tres de escritorio terminan en ~3,4 s y esperan a la laptop, que tarda 4,77
+   s. El tiempo total lo marca la más lenta. Lo confirma el Karp-Flatt: sube de 0,048 a
+   0,153.
+
+P: ¿Qué les dice el Karp-Flatt?
+   R: La fracción serial "efectiva" que explica el speedup medido. Con 2 y 3 PCs es pequeña
+   y casi constante (0,030 y 0,048): el programa escala bien. Con 4 salta a 0,153: no es que
+   el código tenga más parte serial, es el desbalance por la laptop.
+
+P: ¿Por qué no miden el tiempo de arranque dentro de T?
+   R: T mide el algoritmo paralelo (desde el MPI_Barrier hasta el Gather). El arranque
+   depende de mpiexec y del relay de Internet; igual lo medimos aparte y lo mostramos en la
+   lámina 17: con 4 PCs fue 17,7 s.
+
+P: ¿Por qué reparten por sismos y no por pisos?
+   R: Porque por pisos habría que intercambiar el piso frontera en cada uno de los 4 929
+   pasos; con ~130 ms por mensaje serían unos 10 minutos de espera. Por sismos, cada PC
+   trabaja sola y se comunica una vez al final (2,5 KB).
+
+P: ¿Cómo saben que el resultado del clúster es correcto?
+   R: Cada corrida imprime una huella (hash de 64 bits) de los resultados. Las 37 corridas
+   de 32 sismos dan la misma huella con 1, 2, 3 o 4 PCs, y además cada PC pasó la prueba
+   contra el secuencial antes de medir.
+
+P: ¿Por qué la GPU da idéntico a la CPU si las GPUs redondean distinto?
+   R: Compilamos con -fmad=false, que obliga a la GPU a hacer la multiplicación y la suma
+   por separado, con el mismo redondeo que la CPU. Además cada hilo suma en el mismo orden
+   que el secuencial.
+
+P: El secuencial de 3 minutos, ¿lo midieron?
+   R: No completo: es una estimación. El programa corre 40 pasos con 8 sismos en un núcleo y
+   extrapola (≈ 3,1 min). Por eso la lámina dice "≈" y "estimado". Las métricas del clúster
+   (S, E, Karp-Flatt) usan T(1) = 1 GPU, que sí está medido.
+
+P: ¿El speedup del clúster es contra 1 GPU o contra la CPU?
+   R: Contra 1 GPU (T(1) = 13,09 s, mediana de 5). Es la comparación justa para el clúster:
+   mismo código, más PCs. Contra un núcleo de CPU sería ≈ 39×, pero eso mezcla dos
+   aceleraciones.
+
+P: ¿Midieron Cannon y SUMMA con speedup?
+   R: Están verificados (49 pruebas con 1, 4, 9 y 16 procesos) y contamos sus mensajes. En
+   esta exposición el foco es el simulador en el clúster; Cannon y SUMMA son el producto
+   denso de la fase MPI.
+
+P: ¿Por qué la eficiencia débil con 4 PCs baja a 72 %?
+   R: Porque con 16 sismos la laptop tarda 9,34 s y las demás ~6,7 s: otra vez manda la más
+   lenta. Con 1 a 3 PCs (todas 1660 SUPER) se mantiene en 98–99 %.
+
+P: ¿Qué pasaría con más PCs?
+   R: Si son GPUs iguales, el modelo predice que sigue escalando mientras cada PC tenga
+   varios sismos, porque casi no hay comunicación. El límite práctico es el arranque por la
+   red y que 32 sismos se dividan bien entre las PCs.
+
+============================================================================================
+6. GLOSARIO RÁPIDO
+============================================================================================
+• Matriz de rigidez K: Dice cuánto empuja cada nodo a sus vecinos cuando se desplazan. Casi
+toda ceros (≤ 5 no nulos por fila).
+• Matriz U: Desplazamientos de todos los nodos; una columna por sismo.
+• CSR: Formato de matriz dispersa que guarda solo los no nulos: val, col_idx y row_ptr.
+• SpMM: Matriz dispersa por varios vectores a la vez: nuestro K·U.
+• Diferencias centrales: Método explícito: la posición siguiente sale de las dos anteriores.
+Exige un paso de tiempo pequeño.
+• Deriva: Desplazamiento de un piso menos el del piso de abajo.
+• OpenMP: Paralelismo con hilos que comparten memoria, en C, con directivas #pragma.
+• MPI: Paralelismo con procesos que NO comparten memoria y se mandan mensajes (Send, Bcast,
+Gather...).
+• MPI_Gather: Todos los procesos mandan un bloque al proceso raíz, que los junta en orden.
+• CUDA / kernel: Programación de la GPU de NVIDIA. Un kernel es una función que la GPU corre
+con miles de hilos a la vez.
+• -fmad=false: Opción de nvcc que desactiva la multiplicación-suma fusionada para redondear
+igual que la CPU.
+• Tailscale / relay: VPN que une PCs por Internet sin abrir puertos. Si no logra conexión
+directa, el tráfico pasa por un servidor relay (aquí, Miami).
+• Huella: Hash de 64 bits de todos los resultados: si cambia un bit, cambia la huella.
+• Speedup S(p): T(1) / T(p): cuántas veces más rápido con p PCs.
+• Eficiencia E(p): S(p) / p: qué fracción del ideal se logra.
+• Karp-Flatt e: (1/S − 1/p) / (1 − 1/p): fracción serial deducida de lo medido. Si sube con
+p, algo deja de escalar.
+• Escalabilidad fuerte: Mismo problema, más PCs (ley de Amdahl).
+• Escalabilidad débil: El problema crece con las PCs, misma carga por PC (ley de Gustafson).
+Ed = T(1, 16) / T(p, 16p).
+• Clúster heterogéneo: PCs con hardware distinto: hay que repartir según la velocidad de
+cada una.
+• Mediana: El valor del medio de las repeticiones ordenadas. Una corrida rara no la mueve.
+• CV (coeficiente de variación): Desviación estándar / media: cuánto varían las
+repeticiones.
+
+============================================================================================
+7. CHULETA DE CIFRAS (todas medidas el 09-12-2026, mediana de 5)
+============================================================================================
+• Edificio: 200 pisos × 800 vanos = 160 200 nodos · 32 sismos · 4 929 pasos (30 s de sismo).
+• 25 268 025 600 actualizaciones por simulación · 5 126 400 hilos de GPU por paso.
+• PCs: DESKTOP-R3PLOD9 (maestra), Christian y Memo con GTX 1660 SUPER; Memo26 con RTX 3050
+  6GB Laptop.
+• Red: Tailscale por el relay de Miami, 130–160 ms. Un solo MPI_Gather de 2,5 KB al final.
+
+Escalabilidad fuerte (32 sismos):
+    1 PC     T = 13,09 s  (12,94–13,56)   S = 1,00×   E = 100 %   Karp-Flatt = —
+    2 PCs    T =  6,74 s  (6,61–6,98)   S = 1,94×   E =  97 %   Karp-Flatt = 0,030
+    3 PCs    T =  4,78 s  (4,73–4,95)   S = 2,74×   E =  91 %   Karp-Flatt = 0,048
+    4 PCs    T =  4,77 s  (4,76–4,79)   S = 2,74×   E =  69 %   Karp-Flatt = 0,153
+    Techo con 3 PCs: 32/11 = 2,91× (reparto 11/11/10) → logramos el 94 %.
+
+Escalabilidad débil (16 sismos por GPU):
+    1 PC     16 sismos   T = 6,62 s   Ed = 100 %
+    2 PCs    32 sismos   T = 6,71 s   Ed = 99 %
+    3 PCs    48 sismos   T = 6,76 s   Ed = 98 %
+    4 PCs    64 sismos   T = 9,23 s   Ed = 72 %
+
+Calibración (cada PC sola, 32 sismos, mediana de 3):
+    DESKTOP-R3PLOD9  13,45 s   velocidad 100 %   GTX 1660 SUPER
+    Christian        13,59 s   velocidad  99 %   GTX 1660 SUPER
+    Memo             12,92 s   velocidad 104 %   GTX 1660 SUPER
+    Memo26           18,54 s   velocidad  73 %   RTX 3050 6GB Laptop GPU
+
+Reparto igual con 4 PCs (8 sismos cada una): trabajo y espera
+    DESKTOP-R3PLOD9  trabaja 3,49 s   espera 1,28 s
+    Christian        trabaja 3,33 s   espera 1,44 s
+    Memo             trabaja 3,33 s   espera 1,45 s
+    Memo26           trabaja 4,77 s   espera 0,00 s
+
+Modelo: T = máx(a + bᵢ·nᵢ), a = 0,137 s; error máximo 2,7 % en las 8 configuraciones.
+Ponderado (proyección): 9/8/9/6 → T ≈ 3,88 s → ≈ 3,37×.
+
+Arranque (mpiexec por el relay): 1 PC 0,2 s · 2 PCs 5,7 s · 3 PCs 7,5 s · 4 PCs 17,7 s.
+Sismo 10 veces más largo, contando el arranque: 2 PCs ≈ 1,8×, 3 PCs ≈ 2,4×, 4 PCs ≈ 2,0×
+(estimado).
+
+Medición: 52 corridas en 14,3 min · 3 174 muestras de GPU · 10,6 MB por Tailscale · CV ≤ 3,0
+%.
+Participación: 112 de 112 al 100 % de GPU. Fuera de turno: Christian 17 %, Memo 1 %, Memo26
+0 %, maestra 38 %.
+Huellas: 16 sismos 30573888824B282B (5 corridas) · 32 sismos 77F368DAB0E8D948 (37 corridas)
+· 48 sismos F91D91F1D4DEE5E9 (5 corridas) · 64 sismos C483044B01EF307C (5 corridas)
+
+Secuencial en 1 núcleo: ≈ 3,1 min (estimado) · 1 GPU 13,1 s ≈ 14× · clúster 4,8 s ≈ 39×.
+2 procesos en la misma GPU: 0,97× (no acelera).
+
+Fases anteriores:
+    Fase 1: 70 pruebas (47 + 23), error 10⁻⁵ frente a la solución exacta, convergencia ÷4,
+        ikj 3× más rápido.
+    OpenMP/Go (8 hilos): denso 4,71× · Go 5,67× · K·U 2,38× · simulador 2,54× · solo K·U
+        1,31× (Amdahl 1,69×).
+    MPI: 49 pruebas (P = 1, 4, 9, 16); SUMMA idéntico, Cannon dentro de ε; con P = 16, 120
+        contra 96 mensajes.
+    CUDA: 18 pruebas, -fmad=false, 3 kernels por paso (mover, picos, K·U), datos suben una
+        vez.
+
+============================================================================================
+8. DÓNDE ESTÁ CADA COSA
+============================================================================================
+• Código: matmul-paralelo (repositorio del curso).
+• Evidencias del clúster: results/cluster_4pcs (metricas.json, METRICAS_CLUSTER.md, figuras
+  c0–c8).
+• Informe del clúster con todas las evidencias: documento "Clúster MPI + CUDA con 4 PCs:
+  medición
+  verificada y evidencias".
+• Guion literal (qué decir, palabra por palabra): Guion_literal_exposicion_final.pdf.
+• Esta exposición se regenera con _generador_expo (ver LEEME.md).
